@@ -1,14 +1,27 @@
 import streamlit as st
 import pandas as pd
-import joblib
+from sklearn.ensemble import RandomForestRegressor
 
 st.set_page_config(page_title="Smart Home Energy Predictor", page_icon="⚡", layout="centered")
 
 st.title("⚡ Smart Home Energy Usage Predictor")
 st.markdown("Predict 10-minute household appliance power consumption (**Wh**) using environmental and usage parameters.")
 
-# Load trained Random Forest model
-model = joblib.load("model.pkl")
+# Load data & train model directly on the server (cached so it runs only once)
+@st.cache_resource
+def load_and_train_model():
+    url = "https://raw.githubusercontent.com/LuisM78/Appliances-energy-prediction-data/master/energydata_complete.csv"
+    df = pd.read_csv(url)
+    df['hour'] = pd.to_datetime(df['date']).dt.hour
+    features = ['hour', 'lights', 'T1', 'RH_1', 'T_out', 'RH_out']
+    X = df[features]
+    y = df['Appliances']
+    model = RandomForestRegressor(n_estimators=50, max_depth=12, random_state=42)
+    model.fit(X, y)
+    return model
+
+with st.spinner("Initializing AI model..."):
+    model = load_and_train_model()
 
 st.subheader("1. Enter Household & Weather Conditions")
 col1, col2 = st.columns(2)
