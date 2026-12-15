@@ -19,6 +19,7 @@ def load_and_train_model():
     model = RandomForestRegressor(n_estimators=50, max_depth=12, random_state=42)
     model.fit(X, y)
     return model
+    
 
 with st.spinner("Initializing AI model..."):
     model = load_and_train_model()
